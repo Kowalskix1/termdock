@@ -10,7 +10,7 @@ Keep your code, the bottom terminal panel, and another set of shells visible at 
 ## Key Features
 
 - **Real shells.** Powered by a PTY, with input and output, colored text, Unicode, and automatic resizing.
-- **Up to eight sessions.** Switch between shells with VS Code’s native picker. The title bar shows the current session.
+- **Up to eight sessions.** Switch between shells with VS Code’s native picker or cycle them from the keyboard. The title bar shows the current session.
 - **Clean, native controls.** Create, switch, and close sessions from the title bar. Clear, restart, copy, paste, and settings are tucked into the **…** menu.
 - **A familiar look.** Follows your VS Code theme and terminal font. Customize the shell, starting directory, and scrollback limit.
 - **Remote workspace support.** Install the extension on the remote host in Remote SSH or Dev Containers to run shells on the machine hosting your workspace.
@@ -22,6 +22,8 @@ If the view is not visible, enable **View → Appearance → Secondary Side Bar*
 ## Everyday Use
 
 Click **Switch Terminal** to select a shell, **+** to create one, or the **trash** icon to close it. Search for **Termdock** in Settings to customize it.
+
+Cycle terminals without the picker: **Ctrl+PageDown / Ctrl+PageUp** on Windows and Linux, or **⌘⇧] / ⌘⇧[** on macOS, while the Termdock terminal is focused. The same actions are available as **Termdock: Next Terminal** and **Termdock: Previous Terminal** for the Command Palette or custom keybindings.
 
 Copy and paste: use **⌘C / ⌘V** on macOS, or **Ctrl+Shift+C / Ctrl+Shift+V** on Windows and Linux. **Ctrl+C** interrupts the running program. Pasting multiple lines requires confirmation.
 

@@ -2,7 +2,7 @@
   "name": "termdock",
   "displayName": "Termdock",
   "description": "A compact, independent shell terminal with native controls in the Secondary Side Bar.",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "publisher": "yevin",
   "license": "MIT",
   "engines": {
@@ -94,6 +94,16 @@
         "command": "termdock.switch",
         "title": "Termdock: Switch Terminal",
         "icon": "$(list-selection)",
+        "enablement": "termdock.hasSessions"
+      },
+      {
+        "command": "termdock.next",
+        "title": "Termdock: Next Terminal",
+        "enablement": "termdock.hasSessions"
+      },
+      {
+        "command": "termdock.previous",
+        "title": "Termdock: Previous Terminal",
         "enablement": "termdock.hasSessions"
       },
       {
@@ -230,7 +240,7 @@
     "test:ui": "node test/ui.cjs",
     "check": "npm run typecheck && npm run build && npm test && npm run test:ui",
     "vscode:prepublish": "npm run build",
-    "package": "vsce package --no-dependencies --skip-license --out termdock-0.3.4.vsix"
+    "package": "vsce package --no-dependencies --skip-license --out termdock-0.3.5.vsix"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.11.0",

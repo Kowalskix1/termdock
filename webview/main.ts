@@ -2,6 +2,7 @@ import { Terminal, ITheme } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleClipboardKey, handleNativePaste } from './clipboard';
+import { handleSwitchKey } from './switch';
 import { configureTerminal, resizeTerminal, type TerminalSize } from '../src/terminal';
 import { restoreSnapshotState } from '../src/snapshot';
 import { useHostQueryResponses } from './queries';
@@ -111,6 +112,8 @@ window.addEventListener('message',event=>{
 });
 el('start').addEventListener('click',()=>post({type:'new'}));
 el('trust').addEventListener('click',()=>post({type:'trust'}));
+// Capture before xterm and VS Code's webview key forwarding so switching keys never reach the shell.
+window.addEventListener('keydown',e=>{handleSwitchKey(e,navigator.platform,direction=>post({type:'cycle',delta:direction}));},true);
 new ResizeObserver(scheduleFit).observe(el('terminals'));
 new MutationObserver(updateTheme).observe(document.body,{attributes:true,attributeFilter:['class','style']});
 window.addEventListener('resize',scheduleFit);

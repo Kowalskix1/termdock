@@ -33,6 +33,9 @@ const {Session}=require('../dist/session');const pty=require('../dist/vendor/pty
  await page.locator('#start').click();await page.locator('.xterm-helper-textarea').waitFor({state:'attached'});await page.waitForTimeout(180);
  await page.locator('.xterm-helper-textarea').focus();await page.keyboard.type("printf 'BROWSER_%s\\n' SUCCESS");await page.keyboard.press('Enter');
  await page.waitForFunction(()=>document.querySelector('.xterm-rows').textContent.includes('BROWSER_SUCCESS'));
+ const beforeCycle=messages.length;await page.keyboard.press(platform==='MacIntel'?'Meta+Shift+BracketRight':'Control+PageDown');await page.waitForTimeout(30);
+ assert.ok(messages.slice(beforeCycle).some(m=>m.type==='cycle'&&m.delta===1),`${platform}: switching shortcut reaches the host`);
+ assert.ok(!messages.slice(beforeCycle).some(m=>m.type==='input'),`${platform}: switching shortcut is not sent to the shell`);
  assert.match(output,/BROWSER_SUCCESS/);const firstCols=session.pty.cols;await page.setViewportSize({width:620,height:500});await page.waitForTimeout(180);assert.ok(session.pty.cols>firstCols,'resize propagated to PTY');
  await page.keyboard.type("printf 'UNICODE_%s\\n' 你好");await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelector('.xterm-rows').textContent.includes('UNICODE_你好'));
  // Repeated snapshots after queued data must not duplicate terminal contents.

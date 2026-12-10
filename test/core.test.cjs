@@ -1,7 +1,13 @@
 const test=require('node:test');const assert=require('node:assert/strict');
-const {dimension,resolveCwd,shellConfig,shellEnvironment,pasteRisk,isWebLink}=require('../dist/core');
+const {dimension,cycleId,resolveCwd,shellConfig,shellEnvironment,pasteRisk,isWebLink}=require('../dist/core');
 test('dimensions reject invalid and bound excessive values',()=>{
  assert.equal(dimension(NaN,80,500),80);assert.equal(dimension(Infinity,80,500),80);assert.equal(dimension(-3,80,500),2);assert.equal(dimension(99999,80,500),500);assert.equal(dimension(42.7,80,500),42);assert.equal(dimension('80',24,300),24);
+});
+test('session cycling wraps forward and backward',()=>{
+ const ids=['a','b','c'];
+ assert.equal(cycleId(ids,'a',1),'b');assert.equal(cycleId(ids,'c',1),'a');assert.equal(cycleId(ids,'a',-1),'c');assert.equal(cycleId(ids,'b',-1),'a');
+ assert.equal(cycleId(ids,undefined,1),'a');assert.equal(cycleId(ids,undefined,-1),'c');assert.equal(cycleId(ids,'gone',1),'a');assert.equal(cycleId(ids,'gone',-1),'c');
+ assert.equal(cycleId(['a'],'a',1),'a');assert.equal(cycleId(['a'],'a',-1),'a');assert.equal(cycleId([], 'a', 1),undefined);
 });
 test('cwd substitutions and safe fallbacks',()=>{
  assert.equal(resolveCwd('', '/work', '/home/user'),'/work');assert.equal(resolveCwd('',undefined,'/home/user'),'/home/user');assert.equal(resolveCwd('${workspaceFolder}/src','/work','/home/user'),'/work/src');assert.equal(resolveCwd('~/src','/work','/home/user'),'/home/user/src');assert.equal(resolveCwd('src','/work','/home/user'),'/work/src');

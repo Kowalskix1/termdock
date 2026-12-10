@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5 — 2026-12-10
+
+- Cycle between terminals without the picker: **Ctrl+PageDown / Ctrl+PageUp** on Windows and Linux, or **⌘⇧] / ⌘⇧[** on macOS while the Termdock terminal is focused. Termdock consumes these keys instead of sending them to the shell.
+- Add **Termdock: Next Terminal** and **Termdock: Previous Terminal** commands for the Command Palette and custom keybindings.
+
 ## 0.3.4 — 2026-11-20
 
 - Keep terminal status, cursor and capability query responses in the host so hiding or restoring the view cannot lose their replies. Suppress duplicate replies from the renderer while retaining its color responses and focus events.

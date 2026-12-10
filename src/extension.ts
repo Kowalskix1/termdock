@@ -5,7 +5,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { accessSync, constants, statSync, chmodSync } from 'node:fs';
 import type * as Pty from 'node-pty';
 import { Session } from './session';
-import { dimension, isWebLink, pasteRisk, resolveCwd, shellConfig, shellEnvironment } from './core';
+import { cycleId, dimension, isWebLink, pasteRisk, resolveCwd, shellConfig, shellEnvironment } from './core';
 
 class Termdock implements vscode.WebviewViewProvider, vscode.Disposable {
   private view?: vscode.WebviewView;
@@ -100,6 +100,13 @@ class Termdock implements vscode.WebviewViewProvider, vscode.Disposable {
     if (!selected || !this.sessions.has(selected.id)) return;
     this.active = selected.id; this.state(); await this.focus();
   }
+  private cycle(delta: 1 | -1) {
+    const next = cycleId([...this.sessions.keys()], this.active, delta);
+    if (!next || next === this.active) return;
+    this.active = next; this.state();
+  }
+  async nextTerminal() { this.cycle(1); await this.focus(); }
+  async previousTerminal() { this.cycle(-1); await this.focus(); }
   async copy() { await this.focus(); this.send({type:'copy'}); }
   async paste(id = this.active) {
     const s = id ? this.sessions.get(id) : undefined;
@@ -150,6 +157,11 @@ class Termdock implements vscode.WebviewViewProvider, vscode.Disposable {
       case 'ack': if(s && typeof m.seq === 'number' && Number.isSafeInteger(m.seq)) s.ack(m.seq); break;
       case 'new': await this.create(); break;
       case 'select': if (s) { this.active = s.id; this.state(); } break;
+      case 'cycle': {
+        const delta = m.delta === -1 ? -1 : m.delta === 1 ? 1 : 0;
+        if (delta) this.cycle(delta);
+        break;
+      }
       case 'input':
         if (vscode.workspace.isTrusted && s && typeof m.data === 'string' && m.data.length <= 1024 * 1024) {
           if (m.binary === true) s.writeBinary(m.data); else s.write(m.data);
@@ -184,7 +196,7 @@ class Termdock implements vscode.WebviewViewProvider, vscode.Disposable {
 export function activate(context: vscode.ExtensionContext) {
   const provider = new Termdock(context);
   context.subscriptions.push(provider, vscode.window.registerWebviewViewProvider('termdock.terminal',provider,{webviewOptions:{retainContextWhenHidden:true}}));
-  for (const [name, action] of Object.entries({focus:()=>provider.focus(),new:()=>provider.newTerminal(),clear:()=>provider.clear(),restart:()=>provider.restart(),kill:()=>provider.close(),switch:()=>provider.switchTerminal(),copy:()=>provider.copy(),paste:()=>provider.pasteFromCommand(),settings:()=>provider.settingsCommand(),openLink:(linkContext?:{termdockLink?:unknown})=>provider.openLink(linkContext?.termdockLink)})) {
+  for (const [name, action] of Object.entries({focus:()=>provider.focus(),new:()=>provider.newTerminal(),clear:()=>provider.clear(),restart:()=>provider.restart(),kill:()=>provider.close(),switch:()=>provider.switchTerminal(),next:()=>provider.nextTerminal(),previous:()=>provider.previousTerminal(),copy:()=>provider.copy(),paste:()=>provider.pasteFromCommand(),settings:()=>provider.settingsCommand(),openLink:(linkContext?:{termdockLink?:unknown})=>provider.openLink(linkContext?.termdockLink)})) {
     context.subscriptions.push(vscode.commands.registerCommand(`termdock.${name}`, async (linkContext?:{termdockLink?:unknown})=>{try {await action(linkContext);} catch(e) {provider.error(e);}}));
   }
 }

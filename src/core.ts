@@ -2,6 +2,15 @@ import * as path from 'node:path';
 export function dimension(value: unknown, fallback: number, max: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(2, Math.min(max, Math.floor(value))) : fallback;
 }
+/** Pick the session after or before `active` in insertion order, wrapping at both ends. */
+export function cycleId(ids: readonly string[], active: string | undefined, delta: number): string | undefined {
+  const count = ids.length;
+  if (!count) return undefined;
+  const index = active === undefined ? -1 : ids.indexOf(active);
+  if (index < 0) return delta < 0 ? ids[count - 1] : ids[0];
+  const step = Math.trunc(delta) % count;
+  return ids[((index + step) % count + count) % count];
+}
 export function resolveCwd(configured: string, workspace: string | undefined, home: string): string {
   const expanded = configured.replaceAll('${workspaceFolder}', workspace || home).replaceAll('${userHome}', home);
   if (!expanded) return workspace || home;
@@ -22,7 +31,7 @@ export function shellEnvironment(env: NodeJS.ProcessEnv): Record<string, string>
   result.TERM = 'xterm-256color';
   result.COLORTERM = 'truecolor';
   result.TERM_PROGRAM = 'termdock';
-  result.TERM_PROGRAM_VERSION = '0.3.4';
+  result.TERM_PROGRAM_VERSION = '0.3.5';
   // pi treats unknown TERM_PROGRAM names as hyperlink-incapable; xterm supports OSC 8.
   result.PI_HYPERLINKS ??= '1';
   return result;

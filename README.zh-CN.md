@@ -10,7 +10,7 @@
 ## 核心功能
 
 - **真正的 Shell。** 基于 PTY，支持输入输出、彩色文本、Unicode 和自动调整尺寸。
-- **最多八个会话。** 用 VS Code 原生选择器切换 Shell，标题栏显示当前会话。
+- **最多八个会话。** 用 VS Code 原生选择器切换 Shell，或用键盘快速轮换，标题栏显示当前会话。
 - **简洁的原生操作。** 标题栏可新建、切换和关闭；清屏、重启、复制、粘贴与设置收纳在 **…** 中。
 - **熟悉的外观。** 跟随 VS Code 主题和终端字体，可自定义 Shell、启动目录与回滚行数。
 - **适配远程工作区。** 在 Remote SSH 或 Dev Containers 中安装到远程端后，Shell 在工作区所在机器运行。
@@ -22,6 +22,8 @@
 ## 日常使用
 
 点击 **会话切换** 选择 Shell，点击 **+** 新建，点击 **垃圾桶** 关闭。在设置中搜索 **Termdock** 即可自定义。
+
+终端聚焦时，可用 **Ctrl+PageDown / Ctrl+PageUp**（Windows/Linux）或 **⌘⇧] / ⌘⇧[**（macOS）直接轮换终端，无需打开选择器。也可在命令面板中使用 **Termdock: Next Terminal** 与 **Termdock: Previous Terminal**，或将它们绑定到其它快捷键。
 
 复制粘贴：macOS 使用 **⌘C / ⌘V**；Windows 和 Linux 使用 **Ctrl+Shift+C / Ctrl+Shift+V**。**Ctrl+C** 中断程序。粘贴多行内容前会询问确认。
 

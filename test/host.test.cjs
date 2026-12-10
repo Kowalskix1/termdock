@@ -36,6 +36,13 @@ test('VS Code host + real PTY: native controls, trust, session switch, clipboard
   await commands.get('termdock.new')();await delay(40);const second=state.active;assert.notEqual(first,second);assert.equal(view.description,'sh 2');
   pickAnswer=items=>items.find(item=>item.id===first);await commands.get('termdock.switch')();assert.equal(state.active,first);assert.equal(view.description,'sh 1');assert.equal(lastPicker.options.title,'Termdock: Switch Terminal');assert.match(lastPicker.items[0].detail,/Remote · ssh-remote · \/tmp/);
   pickAnswer=undefined;await commands.get('termdock.switch')();assert.equal(state.active,first,'cancel keeps active terminal');
+  await commands.get('termdock.next')();assert.equal(state.active,second,'next switches to the following terminal');assert.equal(view.description,'sh 2');
+  await commands.get('termdock.next')();assert.equal(state.active,first,'next wraps to the first terminal');
+  await commands.get('termdock.previous')();assert.equal(state.active,second,'previous wraps to the last terminal');
+  handler({type:'cycle',delta:1});await delay(20);assert.equal(state.active,first,'webview shortcut cycles forward');
+  handler({type:'cycle',delta:-1});await delay(20);assert.equal(state.active,second,'webview shortcut cycles backward');
+  handler({type:'cycle',delta:5});assert.equal(state.active,second,'invalid direction is ignored');
+  await commands.get('termdock.previous')();assert.equal(state.active,first);
   clipboard='BuiltinNodeDefinition';let count=pastes().length;
   handler({type:'paste',id:first});await until(()=>pastes().length===count+1);assert.equal(pastes().at(-1).text,'BuiltinNodeDefinition');
   await commands.get('termdock.paste')();assert.equal(pastes().length,count+2,'second intentional paste is preserved');assert.equal(pastes().at(-1).id,first);
